@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="dx_point_of_sale_sa_template_inherit" inherit_id="point_of_sale.template" xml:space="preserve">
+     <t t-name="OrderReceipt" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension" owl="1">
+        <xpath expr="//div[hasclass('pos-receipt')]" position="replace">
+            <div class="pos-receipt">
+                <div style="border-radius:10px ;border: 1px solid #04aa6b; font-size:14px;width:75%;margin: auto;text-align:center;">
+                    <t t-if="props.data.is_gcc_country and !props.data.is_settlement">
+                        <img t-if="props.data.qr_code" id="qrcode" t-att-src="props.data.qr_code" class="pos-receipt-qrcode"/>
+                        <br/>
+                    </t>
+                    <div> <strong>فاتورة ضريبية مبسطة </strong></div>
+                    <div> <strong>SIMPLIFIED TAX INVOICE </strong> </div>
+                </div>
+                <div style="border-radius:10px ;border: 1px solid #04aa6b; font-size:10px;width:50%;margin: 2px auto;text-align:center;">
+                    <strong>Invoice No/رقم الفاتورة</strong>
+                    <br/>
+                    <t t-esc="props.data.name"/>
+                </div>
+                <div style="border-radius:10px ;border: 1px solid #04aa6b; font-size:12px;width:70%;margin: 2px auto;text-align:center;">
+                    <h3><t t-esc="props.data.headerData.company.name" /></h3>
+                </div>
+                <div class="pos-receipt-contact">
+                    <t t-if="props.data.headerData.company.vat">
+                        <div style="border-radius:10px ;border: 1px solid #04aa6b; font-size:12px;width:70%;margin: 2px auto;text-align:center;">
+                            <strong>VAT No:</strong>
+                            <t t-esc="props.data.headerData.company.vat"/>
+                            <b>:الرقم الضريبي</b>
+                        </div>
+                    </t>
+                    <div style="border-radius:10px ;border: 1px solid #04aa6b; font-size:10px;width:70%;margin: 2px auto;text-align:center;">
+                        Date:
+                        <t t-esc="props.data.date"/>
+                        :التاريخ
+                    </div>
+                    <t t-if="props.data.headerData.header_html">
+                        <t t-out="props.data.headerData.header_html"/>
+                    </t>
+                    <t t-if="!props.data.headerData.header_html and props.data.headerData.header">
+                        <div style="white-space:pre-line"><t t-esc="props.data.headerData.header" /></div>
+                    </t>
+                    </div>
+                <br/>
+                <!--                Lines-->
+                <table style="border-radius:10px ;border: 1px solid #04aa6b;width:100%;text-align:center;"
+                       class="orderlines">
+                    <tr style="border: 1px solid #04aa6b;">
+                        <th style="border: 1px solid #04aa6b;font-size:10px;">Sub Total<br/>
+                            الإجمالي الفرعي</th>
+                        <th style="border: 1px solid #04aa6b;font-size:10px;">Price<br/>سعر</th>
+                        <th style="border: 1px solid #04aa6b;font-size:10px;">Qty<br/>الكمية</th>
+                        <th style="border: 1px dotted #04aa6b;font-size:10px;">Product<br/>الصنف</th>
+                    </tr>
+                    <t t-foreach="props.data.orderlines" t-as="line" t-key="line.id">
+                        <tr style="b1px solid #04aa6b;">
+                            <td style="border: 1px solid #04aa6b;"><t t-esc="line.price" /></td>
+                            <td style="border: 1px solid;"><s t-esc="line.oldUnitPrice" t-if="line.oldUnitPrice" />
+                                <t t-esc="line.unitPrice"/></td>
+                            <td style="border: 1px solid #04aa6b;"><t t-esc="line.qty" /> </td>
+                            <td style="border: 1px solid #04aa6b;"><t t-esc="line.productName" />
+                                <t t-if="line.discount !== 0">
+                                    <div class="pos-receipt-left-padding" style="font-size:10px;">
+                                        Disc:<t t-esc="line.discount"/>%
+                                    </div>
+                                </t>
+                            </td>
+                        </tr>
+                    </t>
+                </table>
+                <br/>
+                <table style="1px solid #04aa6b;width:60%;text-align:center;margin-bottom:4px;" class="orderlines">
+                    <tr style="border: 1px solid #04aa6b;">
+                        <td style="border: 1px solid #04aa6b;"><t t-esc="props.formatCurrency(props.data.amount_total)"/></td>
+                        <td style="border: 1px solid #04aa6b;">TOTAL<br/>الإجمالي</td>
+                    </tr>
+                    <tr style="border: 1px solid #04aa6b;">
+                        <td style="border: 1px solid #04aa6b;"><t t-esc='props.formatCurrency(props.data.amount_total + props.data.rounding_applied)'/></td>
+                        <td style="border: 1px solid #04aa6b;">To Pay<br/>المطلوب</td>
+                    </tr>
+                    <t t-if="props.data.total_discount">
+                        <tr style="border: 1px solid #04aa6b;">
+                            <td style="border: 1px solid #04aa6b;"><t t-esc="props.format_currency(props.data.total_discount)"/></td>
+                            <td style="border: 1px solid #04aa6b;">Discounts<br/>الخصومات</td>
+                        </tr>
+                    </t>
+                    <t t-foreach="props.data.paymentlines" t-as="line" t-key="line.cid">
+                        <tr style="border: 1px solid #04aa6b;">
+                            <td style="border: 1px solid #04aa6b;"><t t-esc="props.formatCurrency(line.amount, false)" class="pos-receipt-right-align"/></td>
+                            <td style="border: 1px solid #04aa6b;"><t t-esc="line.name" /></td>
+                        </tr>
+                    </t>
+                    <t t-if="props.data.tax_details.length > 0">
+                        <tr style="border: 1px solid #04aa6b;">
+                            <td style="border: 1px solid #04aa6b;"><t t-esc="props.formatCurrency(props.data.amount_tax, false)"/></td>
+                            <td style="font-size:12px;border: 1px solid;">Tax A.V 15 %<br/>ضريبة ق.م %15</td>
+                        </tr>
+                    </t>
+                    <tr style="1px solid #04aa6b;" class="receipt-change">
+                        <td style="border: 1px solid #04aa6b;"><t t-esc='props.formatCurrency(props.data.change)'/></td>
+                        <td style="border: 1px solid #04aa6b;">CHANGE<br/>المتبقي</td>
+                    </tr>
+                </table>
+                <br/>
+                <div class="before-footer"/>
+                <div t-if="props.data.pos_qr_code">
+                    <br/>
+                    <br/>
+                    <div class="pos-receipt-order-data mb-2">
+                        Scan me to request an invoice for your purchase.
+                    </div>
+                    <img id="posqrcode" t-att-src="props.data.pos_qr_code" class="pos-receipt-logo"/>
+                </div>
+
+                <div t-if="props.data.ticket_code">
+                    <br/>
+                    <br/>
+                    <div class="pos-receipt-order-data">
+                        You can go to <t t-out="props.data.base_url"/>/pos/ticket and use the code below to request an
+                        invoice online
+                    </div>
+                    <div class="pos-receipt-order-data">
+                        Unique Code: <t t-out="props.data.ticket_code"/>
+                    </div>
+                </div>
+                <br/>
+                <br/>
+                <!-- Footer -->
+                <div t-if="props.data.footer" class="pos-receipt-center-align">
+                    <t t-out="props.data.footer"/>
+                </div>
+                <div style="text-align: center;">--------------------------------</div>
+                <div class="after-footer">
+                    <t t-foreach="props.data.paymentlines" t-as="line" t-key="line_index">
+                        <t t-if="line.ticket">
+                            <br/>
+                            <div class="pos-payment-terminal-receipt">
+                                <t t-out="line.ticket"/>
+                            </div>
+                        </t>
+                    </t>
+                </div>
+                qr
+                <br/>
+                <div class="pos-receipt-order-data">
+                    <div><t t-esc="props.data.name" /></div>
+                    <t t-if="props.data.date">
+                        <div><t t-esc="props.data.date" /></div>
+                    </t>
+                    <t t-if="props.data.cashier">
+                        <div class="cashier">
+                            <div>Served by <t t-esc="props.data.cashier"/></div>
+                        </div>
+                    </t>
+                </div>
+
+            </div>
+        </xpath>
+    </t>
+</templates>
